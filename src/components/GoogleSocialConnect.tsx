@@ -1,11 +1,21 @@
 import { useCallback, useEffect } from "react";
 
+// contacts.other.readonly (People's Google photos in the CRM) is still under
+// Google verification, and asking for it puts every new user under the
+// unverified-app user cap. Asked for only when
+// REACT_APP_ENABLE_GOOGLE_CONTACTS_SCOPE is "true"; without it the app falls
+// back to Gravatar photos.
+const GOOGLE_CONTACTS_SCOPE_ENABLED =
+  process.env.REACT_APP_ENABLE_GOOGLE_CONTACTS_SCOPE === "true";
+
 const GOOGLE_CONNECT_SCOPE = [
   "https://mail.google.com/",
   "https://www.googleapis.com/auth/calendar.events",
   "email",
   "profile",
-  "https://www.googleapis.com/auth/contacts.other.readonly",
+  ...(GOOGLE_CONTACTS_SCOPE_ENABLED
+    ? ["https://www.googleapis.com/auth/contacts.other.readonly"]
+    : []),
 ].join(" ");
 
 export const GoogleSocialConnect = () => {
